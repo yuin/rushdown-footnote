@@ -20,8 +20,8 @@ use core::marker::PhantomData;
 use rushdown::{
     as_extension_data,
     ast::{
-        pp_indent, Arena, InlineChars, KindData, NodeKind, NodeRef, NodeType, PrettyPrint, Text,
-        WalkStatus,
+        pp_indent, Arena, InlineChars, KindData, Node, NodeKind, NodeRef, NodeType, PrettyPrint,
+        Text, WalkStatus,
     },
     context::{ContextKey, ContextKeyRegistry, ObjectValue},
     matches_extension_kind, matches_kind,
@@ -78,7 +78,19 @@ impl FootnoteReference {
     }
 }
 
-impl InlineChars for FootnoteReference {}
+impl InlineChars for FootnoteReference {
+    fn first_char(&self, _node: &Node, _arena: &Arena, _source: &str) -> Option<char> {
+        let mut i = self.index;
+        while i >= 10 {
+            i /= 10;
+        }
+        char::from_digit(i as u32, 10)
+    }
+
+    fn last_char(&self, _node: &Node, _arena: &Arena, _source: &str) -> Option<char> {
+        char::from_digit((self.index % 10) as u32, 10)
+    }
+}
 
 impl NodeKind for FootnoteReference {
     fn typ(&self) -> NodeType {

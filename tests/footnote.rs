@@ -29,3 +29,19 @@ fn test_footnote() {
     );
     suite.execute(&markdown_to_html)
 }
+
+#[test]
+fn test_footnote_reference_with_line_break_strategy() {
+    let markdown_to_html = new_markdown_to_html(
+        parser::Options::default(),
+        html::Options {
+            line_break_strategy: Some(html::LineBreakStrategy::SimpleEastAsian),
+            ..Default::default()
+        },
+        footnote_parser_extension(),
+        footnote_html_renderer_extension(FootnoteHtmlRendererOptions::default()),
+    );
+    let mut out = String::new();
+    markdown_to_html(&mut out, "日本[^1]\n語\n\n[^1]: note\n").unwrap();
+    assert!(out.contains("</sup>\n語"), "{out}");
+}
